@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DON BOSCO SMART ATTENDENCE SYSTEM (QR)</title>
+
+  <!-- QR code library (needs internet) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f7f9fc;
+      --card:#ffffff;
+      --accent:#172a63;
+      --danger:#e53e3e;
+      --muted:#6b7280;
+      --pad:16px;
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:#111827;
+    }
+
+    .page{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    header{
+      background:linear-gradient(90deg,#eef6ff,#ffffff);
+      padding:24px var(--pad);
+      border-bottom:1px solid #e6eef8;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    header h1{margin:0 0 4px;font-size:20px}
+    header .muted{margin:0;color:var(--muted);font-size:13px}
+    .user-info{font-size:13px;color:var(--muted);}
+    .user-info strong{color:#111827;}
+
+    .container{
+      max-width:900px;
+      margin:22px auto;
+      padding:0 var(--pad);
+      flex:1;
+      width:100%;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:10px;
+      padding:18px;
+      margin-bottom:16px;
+      box-shadow:0 6px 18px rgba(17,24,39,0.04);
+    }
+
+    .row{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      background:var(--accent);
+      color:white;
+      border:none;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.danger{background:var(--danger)}
+    .btn.secondary{
+      background:#e5e7eb;
+      color:#111827;
+    }
+    .btn-link{
+      background:transparent;
+      border:none;
+      padding:0;
+      color:var(--accent);
+      cursor:pointer;
+      font-size:13px;
+      text-decoration:underline;
+    }
+
+    .small{width:80px;padding:6px;border-radius:6px;border:1px solid #e6eef8}
+
+    label{display:block;margin-top:8px;font-weight:600}
+    input[type="text"], input[type="number"], input[type="password"], input{
+      width:100%;
+      padding:8px;
+      border-radius:8px;
+      border:1px solid #e6eef8;
+      margin-top:6px;
+    }
+
+    .hidden{display:none}
+
+    #qrcode{margin-top:8px; padding:8px; background:#fff; display:inline-block}
+
+    .attendance-list{margin-top:12px;}
+    .attendance-list table{
+      width:100%;
+      border-collapse:collapse;
+    }
+    .attendance-list th, .attendance-list td{
+      text-align:left;
+      padding:8px;
+      border-bottom:1px solid #f0f4f8;
+      font-size:14px;
+    }
+
+    .muted{color:var(--muted);font-size:13px}
+
+    footer{
+      padding:12px var(--pad);
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    /* LOGIN PAGE SPECIAL STYLES */
+    #pageLogin{
+      align-items:center;
+      justify-content:center;
+    }
+    #pageLogin .container{
+      max-width:420px;
+      margin:0 auto;
+    }
+    #pageLogin .card{
+      border-radius:14px;
+      padding:24px 20px;
+    }
+    #pageLogin h1{
+      text-align:center;
+      margin-bottom:6px;
+    }
+    #pageLogin p.muted{
+      text-align:center;
+      margin-bottom:16px;
+    }
+    .roles{
+      display:flex;
+      gap:8px;
+      margin-top:8px;
+    }
+    .roles label{
+      flex:1;
+      border:1px solid #e6eef8;
+      border-radius:8px;
+      padding:8px;
+      font-weight:500;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      font-size:14px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: LOGIN -->
+  <div id="pageLogin" class="page">
+    <div class="container">
+      <section class="card">
+        <h1>DON BOSCO SMART ATTENDENCE SYSTEM (QR)</h1>
+        <p class="muted">Login and choose your role to continue.</p>
+
+        <form id="loginForm">
+          <label>Your Name</label>
+          <input type="text" id="userName" required />
+
+          <label>Password (demo)</label>
+          <input type="password" id="password" placeholder="Optional demo password" />
+
+          <label>Login as</label>
+          <div class="roles">
+            <label>
+              <input type="radio" name="role" value="teacher" required />
+              Teacher
+            </label>
+            <label>
+              <input type="radio" name="role" value="student" required />
+              Student
+            </label>
+          </div>
+
+          <button type="submit" class="btn" style="width:100%;margin-top:18px;">Continue</button>
+          <p class="muted" style="margin-top:12px;text-align:center;">
+            Prototype · No real authentication · For demo only
+          </p>
+        </form>
+      </section>
+    </div>
+    <footer>
+      <small>Prototype · Uses browser localStorage / device storage · For demo only</small>
+    </footer>
+  </div>
+
+  <!-- PAGE 2: TEACHER -->
+  <div id="pageTeacher" class="page hidden">
+    <header>
+      <div>
+        <h1>Teacher · DON BOSCO SMART ATTENDENCE SYSTEM (QR)</h1>
+        <p class="muted">Generate QR session and view / export attendance.</p>
+      </div>
+      <div class="user-info">
+        Logged in as: <strong id="userNameDisplayTeacher">Teacher</strong><br/>
+        <button class="btn-link" id="goStudentFromTeacher">Switch to Student</button> |
+        <button class="btn-link" id="logoutFromTeacher">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TEACHER: GENERATE SESSION -->
+      <section class="card">
+        <h2>Generate Attendance Session</h2>
+        <div class="row">
+          <button id="generateBtn" class="btn">Generate Session</button>
+          <label for="expiry">QR expires (mins):</label>
+          <input id="expiry" type="number" min="1" value="5" class="small" />
+        </div>
+
+        <div id="teacherArea" class="teacher-area hidden card-sub">
+          <p><strong>Session Code:</strong> <span id="sessionCode"></span></p>
+          <div id="qrcode"></div>
+          <p class="muted">Share this session code / QR with students so they can mark attendance.</p>
+
+          <div class="row">
+            <button id="copyCode" class="btn">Copy Code</button>
+            <button id="endSession" class="btn danger">End Session</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEACHER: VIEW / EXPORT -->
+      <section class="card">
+        <h2>View / Export Attendance</h2>
+        <label>Enter Session Code</label>
+        <input id="viewSession" placeholder="e.g. 583901" />
+        <div class="row">
+          <button id="viewBtn" class="btn">View</button>
+          <button id="exportBtn" class="btn secondary">Export CSV</button>
+        </div>
+        <div id="attendanceList" class="attendance-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      <small>Prototype · Uses browser localStorage / device storage · For demo only</small>
+    </footer>
+  </div>
+
+  <!-- PAGE 3: STUDENT -->
+  <div id="pageStudent" class="page hidden">
+    <header>
+      <div>
+        <h1>Student · DON BOSCO SMART ATTENDENCE SYSTEM (QR)</h1>
+        <p class="muted">Enter session code provided by teacher to mark attendance.</p>
+      </div>
+      <div class="user-info">
+        Logged in as: <strong id="userNameDisplayStudent">Student</strong><br/>
+        <button class="btn-link" id="goTeacherFromStudent">Switch to Teacher</button> |
+        <button class="btn-link" id="logoutFromStudent">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>Join Attendance Session</h2>
+        <form id="joinForm">
+          <label>Name</label>
+          <input id="studentName" required />
+
+          <label>Roll Number</label>
+          <input id="studentRoll" required />
+
+          <label>Session Code</label>
+          <input id="inputSession" placeholder="Enter or paste code" required />
+
+          <div class="row">
+            <button type="submit" class="btn">Mark Attendance</button>
+            <button type="button" id="fillScanned" class="btn">Paste Scanned Code</button>
+          </div>
+          <p id="joinMsg" class="muted"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <small>Prototype · Uses browser localStorage / device storage · For demo only</small>
+    </footer>
+  </div>
+
+  <script>
+    // ---------- PAGE SWITCHING ----------
+    var pageLogin   = document.getElementById('pageLogin');
+    var pageTeacher = document.getElementById('pageTeacher');
+    var pageStudent = document.getElementById('pageStudent');
+
+    function showPage(name){
+      pageLogin.classList.add('hidden');
+      pageTeacher.classList.add('hidden');
+      pageStudent.classList.add('hidden');
+      if(name === 'login')   pageLogin.classList.remove('hidden');
+      if(name === 'teacher') pageTeacher.classList.remove('hidden');
+      if(name === 'student') pageStudent.classList.remove('hidden');
+    }
+
+    function setUserNameDisplays(){
+      try{
+        var n = localStorage.getItem('attendanceUserName') || '';
+        if(n){
+          var t = document.getElementById('userNameDisplayTeacher');
+          var s = document.getElementById('userNameDisplayStudent');
+          if(t) t.textContent = n + ' (Teacher)';
+          if(s) s.textContent = n + ' (Student)';
+        }
+      }catch(e){}
+    }
+
+    // ---------- LOGIN LOGIC ----------
+    (function(){
+      var loginForm = document.getElementById('loginForm');
+      loginForm.addEventListener('submit', function(e){
+        e.preventDefault();
+        var name = document.getElementById('userName').value.trim();
+        var roleEl = document.querySelector('input[name="role"]:checked');
+        if(!name || !roleEl){
+          alert('Please enter your name and select a role.');
+          return;
+        }
+        var role = roleEl.value;
+
+        try{
+          localStorage.setItem('attendanceUserName', name);
+          localStorage.setItem('attendanceUserRole', role);
+        }catch(e){}
+
+        setUserNameDisplays();
+        if(role === 'teacher') showPage('teacher');
+        else showPage('student');
+      });
+
+      // If already logged in from before, auto-fill and go to last role
+      try{
+        var storedRole = localStorage.getItem('attendanceUserRole');
+        if(storedRole){
+          setUserNameDisplays();
+          if(storedRole === 'teacher') showPage('teacher');
+          else showPage('student');
+        }else{
+          showPage('login');
+        }
+      }catch(e){
+        showPage('login');
+      }
+    })();
+
+    // ---------- NAV BUTTONS (SWITCH / LOGOUT) ----------
+    (function(){
+      var goStudentFromTeacher = document.getElementById('goStudentFromTeacher');
+      var goTeacherFromStudent = document.getElementById('goTeacherFromStudent');
+      var logoutFromTeacher    = document.getElementById('logoutFromTeacher');
+      var logoutFromStudent    = document.getElementById('logoutFromStudent');
+
+      if(goStudentFromTeacher){
+        goStudentFromTeacher.addEventListener('click', function(){
+          try{ localStorage.setItem('attendanceUserRole', 'student'); }catch(e){}
+          setUserNameDisplays();
+          showPage('student');
+        });
+      }
+
+      if(goTeacherFromStudent){
+        goTeacherFromStudent.addEventListener('click', function(){
+          try{ localStorage.setItem('attendanceUserRole', 'teacher'); }catch(e){}
+          setUserNameDisplays();
+          showPage('teacher');
+        });
+      }
+
+      function doLogout(){
+        try{
+          localStorage.removeItem('attendanceUserRole');
+          // you can also clear name if you want:
+          // localStorage.removeItem('attendanceUserName');
+        }catch(e){}
+        showPage('login');
+      }
+
+      if(logoutFromTeacher){
+        logoutFromTeacher.addEventListener('click', doLogout);
+      }
+      if(logoutFromStudent){
+        logoutFromStudent.addEventListener('click', doLogout);
+      }
+    })();
+
+    // ---------- COMMON STORAGE HELPERS ----------
+    var STORE_KEY = 'attendanceData_v1';
+    var SESSION_META = 'attendanceSessionMeta';
+    var STUDENT_LOCK_PREFIX = 'attendanceLock_';
+
+    function safeGetLocalStorageItem(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        console.warn('localStorage error', e);
+        return null;
+      }
+    }
+
+    function safeSetLocalStorageItem(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        console.warn('localStorage error', e);
+      }
+    }
+
+    function loadStore() {
+      try {
+        var raw = safeGetLocalStorageItem(STORE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStore(obj) {
+      safeSetLocalStorageItem(STORE_KEY, JSON.stringify(obj));
+    }
+
+    function setSessionMeta(code, mins) {
+      var metaRaw = safeGetLocalStorageItem(SESSION_META);
+      var meta = metaRaw ? JSON.parse(metaRaw) : {};
+      meta[code] = Date.now() + mins * 60 * 1000;
+      safeSetLocalStorageItem(SESSION_META, JSON.stringify(meta));
+    }
+
+    function isSessionValid(code) {
+      var metaRaw = safeGetLocalStorageItem(SESSION_META);
+      if (!metaRaw) return false;
+      var meta = JSON.parse(metaRaw);
+      if (!meta[code]) return false;
+      return Date.now() <= meta[code];
+    }
+
+    function clearSessionMeta(code) {
+      var metaRaw = safeGetLocalStorageItem(SESSION_META);
+      if (!metaRaw) return;
+      var meta = JSON.parse(metaRaw);
+      delete meta[code];
+      safeSetLocalStorageItem(SESSION_META, JSON.stringify(meta));
+    }
+
+    function escapeHtml(s){
+      return (s + '').replace(/[&<>"']/g, function (m) {
+        return {
+          '&':'&amp;',
+          '<':'&lt;',
+          '>':'&gt;',
+          '"':'&quot;',
+          "'":"&#39;"
+        }[m];
+      });
+    }
+
+    function escapeCsv(s){
+      if (s == null) return '';
+      s = s + '';
+      if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    // ---------- TEACHER LOGIC ----------
+    (function () {
+      var generateBtn = document.getElementById('generateBtn');
+      if(!generateBtn) return; // in case
+
+      var expiryInput = document.getElementById('expiry');
+      var teacherArea = document.getElementById('teacherArea');
+      var sessionCodeSpan = document.getElementById('sessionCode');
+      var qrcodeEl = document.getElementById('qrcode');
+      var copyCodeBtn = document.getElementById('copyCode');
+      var endSessionBtn = document.getElementById('endSession');
+
+      var viewSession = document.getElementById('viewSession');
+      var viewBtn = document.getElementById('viewBtn');
+      var attendanceList = document.getElementById('attendanceList');
+      var exportBtn = document.getElementById('exportBtn');
+
+      var currentSession = null;
+
+      function makeCode() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+      }
+
+      function renderQR(text) {
+        qrcodeEl.innerHTML = '';
+        if (typeof QRCode === 'undefined') {
+          qrcodeEl.innerHTML = '<p class="muted">QR library not loaded. Check internet connection.</p>';
+          return;
+        }
+        new QRCode(qrcodeEl, {
+          text: text,
+          width: 160,
+          height: 160,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+
+      generateBtn.addEventListener('click', function () {
+        var code = makeCode();
+        currentSession = code;
+        sessionCodeSpan.textContent = code;
+        renderQR(code);
+        teacherArea.classList.remove('hidden');
+        var mins = parseInt(expiryInput.value, 10) || 5;
+        setSessionMeta(code, mins);
+        alert('Session ' + code + ' active for ' + mins + ' minute(s). Share this code with students.');
+      });
+
+      copyCodeBtn.addEventListener('click', function () {
+        var code = sessionCodeSpan.textContent;
+        if (!code) return;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code)
+            .then(function () {
+              alert('Session code copied: ' + code);
+            })
+            .catch(function () {
+              prompt('Copy this code:', code);
+            });
+        } else {
+          prompt('Copy this code:', code);
+        }
+      });
+
+      endSessionBtn.addEventListener('click', function () {
+        if (!currentSession) {
+          alert('No active session to end.');
+          return;
+        }
+        clearSessionMeta(currentSession);
+        alert('Session ' + currentSession + ' ended.');
+        teacherArea.classList.add('hidden');
+        qrcodeEl.innerHTML = '';
+        sessionCodeSpan.textContent = '';
+        currentSession = null;
+      });
+
+      viewBtn.addEventListener('click', function () {
+        var code = viewSession.value.trim();
+        if (!code) {
+          attendanceList.innerHTML = '<p class="muted">Enter a session code to view attendance.</p>';
+          return;
+        }
+        var db = loadStore();
+        var rows = db[code] || [];
+        if (rows.length === 0) {
+          attendanceList.innerHTML = '<p class="muted">No records for this session.</p>';
+          return;
+        }
+        var html = '<table><thead><tr><th>#</th><th>Roll</th><th>Name</th><th>Time (ISO)</th></tr></thead><tbody>';
+        rows.forEach(function (r, i) {
+          html += '<tr><td>' + (i + 1) + '</td><td>' + escapeHtml(r.roll) +
+                  '</td><td>' + escapeHtml(r.name) + '</td><td>' +
+                  escapeHtml(r.time) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+        attendanceList.innerHTML = html;
+      });
+
+      // 🔹 UPDATED EXPORT BUTTON: Rolls 1–100 with Present / Absent
+      exportBtn.addEventListener('click', function () {
+        var code = viewSession.value.trim();
+        if (!code) {
+          alert('Enter a session code to export.');
+          return;
+        }
+
+        var db = loadStore();
+        var rows = db[code] || [];
+        if (!rows.length) {
+          alert('No data to export for ' + code);
+          return;
+        }
+
+        // Map roll number -> record for quick lookup
+        var byRoll = {};
+        rows.forEach(function (r) {
+          var n = parseInt(r.roll, 10);
+          if (!isNaN(n) && n >= 1 && n <= 60 && !byRoll[n]) {
+            byRoll[n] = r;
+          }
+        });
+
+        // Create CSV with fixed roll numbers 1–100
+        var csv = 'Roll,Name,Time,Status\n';
+        for (var i = 1; i <= 60; i++) {
+          var rec = byRoll[i] || null;
+          var rollStr = i.toString();
+          var name = rec ? rec.name : '';
+          var time = rec ? rec.time : '';
+          var status = rec ? 'Present' : 'Absent';
+
+          csv += escapeCsv(rollStr) + ',' +
+                 escapeCsv(name) + ',' +
+                 escapeCsv(time) + ',' +
+                 escapeCsv(status) + '\n';
+        }
+
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'attendance_' + code + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+
+    // ---------- STUDENT LOGIC ----------
+    (function () {
+      var joinForm = document.getElementById('joinForm');
+      if(!joinForm) return;
+
+      var studentName = document.getElementById('studentName');
+      var studentRoll = document.getElementById('studentRoll');
+      var inputSession = document.getElementById('inputSession');
+      var joinMsg = document.getElementById('joinMsg');
+      var fillScanned = document.getElementById('fillScanned');
+      var submitBtn = joinForm.querySelector('button[type="submit"]');
+
+      function isFormLockedForSession(code) {
+        return safeGetLocalStorageItem(STUDENT_LOCK_PREFIX + code) === '1';
+      }
+
+      function setFormLockedForSession(code) {
+        safeSetLocalStorageItem(STUDENT_LOCK_PREFIX + code, '1');
+      }
+
+      function lockStudentFormUI() {
+        studentName.disabled = true;
+        studentRoll.disabled = true;
+        inputSession.disabled = true;
+        fillScanned.disabled = true;
+        if (submitBtn) submitBtn.disabled = true;
+      }
+
+      joinForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = studentName.value.trim();
+        var roll = studentRoll.value.trim();
+        var code = inputSession.value.trim();
+
+        if (!name || !roll || !code) {
+          joinMsg.textContent = 'Please fill all fields.';
+          return;
+        }
+
+        if (isFormLockedForSession(code)) {
+          joinMsg.textContent = 'Attendance already submitted from this device for this session.';
+          lockStudentFormUI();
+          return;
+        }
+
+        if (!isSessionValid(code)) {
+          if (!confirm('Session looks expired or not found. Still mark attendance?')) {
+            return;
+          }
+        }
+
+        var db = loadStore();
+        db[code] = db[code] || [];
+
+        var already = db[code].some(function (r) {
+          return (
+            r.roll.toLowerCase() === roll.toLowerCase() ||
+            r.name.toLowerCase() === name.toLowerCase()
+          );
+        });
+
+        if (already) {
+          joinMsg.textContent = 'You have already marked attendance for this session.';
+          setFormLockedForSession(code);
+          lockStudentFormUI();
+          return;
+        }
+
+        var record = { name: name, roll: roll, time: new Date().toISOString() };
+        db[code].push(record);
+        saveStore(db);
+
+        setFormLockedForSession(code);
+        lockStudentFormUI();
+
+        joinMsg.textContent = 'Attendance marked — ' + name + '. This device is now locked for this session.';
+      });
+
+      fillScanned.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText()
+            .then(function (text) {
+              if (text) {
+                inputSession.value = text.trim();
+              } else {
+                alert('Clipboard empty. Copy the QR scan text and try again.');
+              }
+            })
+            .catch(function () {
+              alert('Clipboard access denied. Paste manually.');
+            });
+        } else {
+          alert('Clipboard not supported. Paste manually.');
+        }
+      });
+
+      joinMsg.textContent = 'Teacher generates a session code, you enter that code here to mark attendance.';
+    })();
+  </script>
+</body>
+</html>
